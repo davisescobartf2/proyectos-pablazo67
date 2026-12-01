@@ -36,9 +36,15 @@ services:
     image: mariadb:11.4
     environment:
       TZ: Europe/Madrid
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
       # TODO F3: configurar MARIADB_DATABASE, MARIADB_USER,
       # MARIADB_PASSWORD y MARIADB_ROOT_PASSWORD con las variables .env.
     networks: [privada]
+    volumes:
+      - datos_mariadb:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    
     # TODO F3: volumen datos_mariadb en /var/lib/mysql.
     # TODO F3: montar database/init.sql en /docker-entrypoint-initdb.d/01-init.sql:ro.
     # TODO F3: healthcheck con healthcheck.sh --connect --innodb_initialized.
