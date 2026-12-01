@@ -11,10 +11,13 @@ services:
       - ./frontend:/usr/share/nginx/html:ro
       # TODO F3: montar .htpasswd en la ruta elegida de Nginx, en solo lectura.
     networks: [publica, privada]
+    depends_on:
+      - backend
+      - phpmyadmin
+      - mariadb
     # TODO F3: decidir reinicio y dependencia del backend una vez conectado.
 
   backend:
-    profiles: [taller]
     build: ./backend
     environment:
       PORT: 3000
@@ -45,13 +48,14 @@ services:
     volumes:
       - datos_mariadb:/var/lib/mysql
       - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
-    # TODO F3: volumen datos_mariadb en /var/lib/mysql.
-    # TODO F3: montar database/init.sql en /docker-entrypoint-initdb.d/01-init.sql:ro.
-    # TODO F3: healthcheck con healthcheck.sh --connect --innodb_initialized.
-    # No publicar el puerto 3306.
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
 
   phpmyadmin:
-    profiles: [taller]
     image: phpmyadmin:5.2.2-apache
     environment:
       PMA_HOST: mariadb
@@ -62,7 +66,6 @@ services:
         condition: service_healthy
 
   backup:
-    profiles: [taller]
     image: mariadb:11.4
     command: ["sh", "/scripts/backup.sh"]
     environment:
