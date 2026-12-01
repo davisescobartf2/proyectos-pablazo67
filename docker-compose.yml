@@ -32,6 +32,7 @@ services:
     # TODO F3: healthcheck de /api/health y dependencia de MariaDB saludable.
 
   mariadb:
+    # profiles: [taller]
     image: mariadb:11.4
     environment:
       TZ: Europe/Madrid
@@ -39,20 +40,20 @@ services:
       MARIADB_USER: ${DB_USER}
       MARIADB_PASSWORD: ${DB_PASSWORD}
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
-      # TODO F3: configurar MARIADB_DATABASE, MARIADB_USER,
-      # MARIADB_PASSWORD y MARIADB_ROOT_PASSWORD con las variables .env.
     networks: [privada]
     volumes:
       - datos_mariadb:/var/lib/mysql
-      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
-    # TODO F3: volumen datos_mariadb en /var/lib/mysql.
-    # TODO F3: montar database/init.sql en /docker-entrypoint-initdb.d/01-init.sql:ro.
-    # TODO F3: healthcheck con healthcheck.sh --connect --innodb_initialized.
-    # No publicar el puerto 3306.
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   phpmyadmin:
-    profiles: [taller]
+    # profiles: [taller]
     image: phpmyadmin:5.2.2-apache
+    ports:
+      - "8081:80"
     environment:
       PMA_HOST: mariadb
       PMA_ABSOLUTE_URI: ${PMA_ABSOLUTE_URI}
@@ -60,7 +61,6 @@ services:
     depends_on:
       mariadb:
         condition: service_healthy
-
   backup:
     profiles: [taller]
     image: mariadb:11.4
