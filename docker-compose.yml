@@ -45,15 +45,15 @@ services:
     # No publicar el puerto 3306.
 
   phpmyadmin:
-    profiles: [taller]
-    image: phpmyadmin:5.2.2-apache
-    environment:
-      PMA_HOST: mariadb
-      # TODO F3: PMA_ABSOLUTE_URI para acceso a través de /phpmyadmin/.
-    networks: [privada]
-    # TODO F3: dependencia y acceso restringido a través de Nginx.
-    # No publicar un puerto externo para saltarse esa protección.
-
+  profiles: [taller]
+  image: phpmyadmin:5.2.2-apache
+  environment:
+    PMA_HOST: mariadb
+    PMA_ABSOLUTE_URI: ${PMA_ABSOLUTE_URI}
+  networks: [privada]
+  depends_on:
+    mariadb:
+      condition: service_healthy
   backup:
     profiles: [taller]
     image: mariadb:11.4
