@@ -52,8 +52,6 @@ services:
   phpmyadmin:
     # profiles: [taller]
     image: phpmyadmin:5.2.2-apache
-    ports:
-      - "8081:80"
     environment:
       PMA_HOST: mariadb
       PMA_ABSOLUTE_URI: ${PMA_ABSOLUTE_URI}
@@ -62,7 +60,6 @@ services:
       mariadb:
         condition: service_healthy
   backup:
-    profiles: [taller]
     image: mariadb:11.4
     command: ["sh", "/scripts/backup.sh"]
     environment:
